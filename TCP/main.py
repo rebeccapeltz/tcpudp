@@ -12,7 +12,7 @@ This script demonstrates packet loss simulation
 """
 import sys
 from pathlib import Path
-from timeit import main
+
 
 # Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -122,7 +122,15 @@ def run_tcp_demo():
     server_thread.join()
 
 def main():
+    start_time = time.perf_counter()
+    
     run_tcp_demo()
+
+    end_time = time.perf_counter()
+    elapsed_time = end_time - start_time
+    print(f"[TCP Demo] Elapsed time: {elapsed_time:.4f} seconds")
+
+
 
 if __name__ == "__main__":
     main()

@@ -35,15 +35,21 @@ class UDPDemo:
         """UDP server that receives packets"""
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         sock.bind((self.host, self.port))
-        sock.settimeout(5.0)
+        sock.settimeout(0.5)
 
         print(f"\n[UDP Server] Listening on {self.host}:{self.port}")
         print(f"[UDP Server] Expecting {num_packets} packets...")
 
         received = []
-        try:
-            for _ in range(num_packets):
+        idle_count = 0
+        max_idle = 3  # Stop after 3 consecutive timeouts (1.5 sec of silence)
+        
+        while len(received) < num_packets and idle_count < max_idle:
+            try:
                 data, addr = sock.recvfrom(1024)
+                idle_count = 0  # Reset idle counter on successful receive
+                # for _ in range(num_packets):
+                #     data, addr = sock.recvfrom(1024)
                 seq_num = struct.unpack('!I', data[:4])[0]
                 checksum = struct.unpack('!H', data[4:6])[0]
                 payload = data[6:]
@@ -54,12 +60,14 @@ class UDPDemo:
 
                 received.append(seq_num)
                 print(f"[UDP Server] Received packet #{seq_num} "
-                      f"({'VALID' if valid else 'CORRUPTED'})")
+                    f"({'VALID' if valid else 'CORRUPTED'})")
 
-        except socket.timeout:
-            print("[UDP Server] Timeout - no more packets")
-        finally:
-            sock.close()
+            except socket.timeout:
+                idle_count += 1
+                print("[UDP Server] Timeout - no more packets")
+                continue
+            # finally:
+        sock.close()
 
         # Check for lost packets
         missing = set(range(num_packets)) - set(received)
@@ -77,7 +85,10 @@ class UDPDemo:
         sent_count = 0
         for i in range(num_packets):
             # Simulate packet loss
-            if random.random() < self.loss_rate:
+            # print("self.loss_rate: ", self.loss_rate)
+            rdn = random.random()
+            # print("rdn: ", rdn )
+            if rdn < self.loss_rate:
                 print(f"[UDP Client] Packet #{i} LOST (simulated)")
                 continue
 
@@ -117,7 +128,14 @@ def run_udp_demo(loss_rate=0.2):
     server_thread.join()
 
 def main():
-    run_udp_demo(loss_rate=0.5)
+    start_time = time.perf_counter()
+
+    run_udp_demo(loss_rate=0.4)
+
+    end_time = time.perf_counter()
+    elapsed_time = end_time - start_time
+
+    print(f"[UDP Demo] Total elapsed time: {elapsed_time:.4f} seconds")
 
 if __name__ == "__main__":
     main()

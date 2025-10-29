@@ -52,3 +52,8 @@ def demo_checksum():
     new_checksum = calculate_checksum(bytes(corrupted))
     print(f"New checksum: 0x{new_checksum:04X} ({new_checksum})")
     print(f"Checksums differ: {checksum != new_checksum}")
+
+
+
+if __name__ == "__main__":
+    demo_checksum()
