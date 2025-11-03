@@ -4,43 +4,6 @@
 
 A checksum is a simple error-detection mechanism. It's a calculated value that acts like a "fingerprint" of the data. If even a single bit changes, the checksum will be different, allowing you to detect corruption.
 
-## How `calculate_checksum()` Works
-
-### Step 1: Pad to even length
-```python
-if len(data) % 2 == 1:
-    data += b'\x00'
-```
-- The algorithm processes data in 16-bit (2-byte) chunks
-- If the data has an odd number of bytes, add a zero byte to make it even
-
-### Step 2: Sum all 16-bit words
-```python
-for i in range(0, len(data), 2):
-    word = (data[i] << 8) + data[i + 1]  # Combine 2 bytes into 16-bit word
-    checksum += word
-```
-- Loop through data 2 bytes at a time
-- `data[i] << 8` shifts the first byte left 8 bits (makes it the high byte)
-- `data[i + 1]` is the low byte
-- Example: bytes `[0x12, 0x34]` → word `0x1234`
-
-### Step 3: Handle overflow (fold carry bits)
-```python
-checksum = (checksum & 0xFFFF) + (checksum >> 16)
-```
-- `& 0xFFFF` keeps only the lower 16 bits
-- `>> 16` extracts any overflow bits (the carry)
-- Add them back together (this is the "wrap-around" part)
-- Example: if sum is `0x1_ABCD`, it becomes `0xABCD + 0x1 = 0xABCE`
-
-### Step 4: One's complement
-```python
-return ~checksum & 0xFFFF
-```
-- `~checksum` flips all bits (0→1, 1→0)
-- `& 0xFFFF` ensures it stays 16 bits
-- This is the final checksum value
 
 ## Visual Example
 
@@ -170,3 +133,5 @@ In actual network programming:
 The checksum algorithm is standardized in RFC 1071 and is used throughout the Internet protocol suite!
 
 from Copilot
+
+

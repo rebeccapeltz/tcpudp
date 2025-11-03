@@ -1,2 +1,6 @@
 main_save.py
 __pycache__
+.DS_Store
+.vscode
+.idea/
+video

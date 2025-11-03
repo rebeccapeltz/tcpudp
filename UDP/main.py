@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Import from parent directory
-from CheckSum import calculate_checksum
+from checksum import calculate_checksum
 
 import socket
 import struct
@@ -85,9 +85,9 @@ class UDPDemo:
         sent_count = 0
         for i in range(num_packets):
             # Simulate packet loss
-            # print("self.loss_rate: ", self.loss_rate)
+            print("self.loss_rate: ", self.loss_rate)
             rdn = random.random()
-            # print("rdn: ", rdn )
+            print("rdn: ", rdn )
             if rdn < self.loss_rate:
                 print(f"[UDP Client] Packet #{i} LOST (simulated)")
                 continue
@@ -108,7 +108,7 @@ class UDPDemo:
 
 
 
-def run_udp_demo(loss_rate=0.2):
+def run_udp_demo(loss_rate=0.0):
     """Run UDP demonstration with simulated packet loss"""
     print("\n" + "=" * 70)
     print("UDP DEMONSTRATION - Unreliable but Fast")
@@ -129,8 +129,9 @@ def run_udp_demo(loss_rate=0.2):
 
 def main():
     start_time = time.perf_counter()
-
-    run_udp_demo(loss_rate=0.4)
+    
+    ## set test loss_rate here
+    run_udp_demo(loss_rate=0.0)
 
     end_time = time.perf_counter()
     elapsed_time = end_time - start_time

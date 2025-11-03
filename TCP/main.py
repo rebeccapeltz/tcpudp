@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Import from parent directory
-from CheckSum import calculate_checksum
+from checksum import calculate_checksum
 
 import socket
 import struct
